@@ -52,7 +52,7 @@ function NotFoundPage() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
+      <BrowserRouter basename="/Student-Opportunity-Roadmap">
         <ScrollToTop />
         <ToastProvider>
           <AuthProvider>
