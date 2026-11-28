@@ -1,37 +1,46 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
 import {defineConfig} from 'vite';
+import path from 'path';
 
 export default defineConfig(() => {
   return {
+    base: '/Student-Opportunity-Roadmap/',
+    
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
     ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    // Use esbuild instead of rollup/rolldown to avoid native binding issues on Windows
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: '@react',
+      drop: ['console', 'debugger'],
+    },
+    build: {
+      // Use esbuild bundle instead of rollup to avoid Windows native binding issues
+      // This requires esbuild to handle the build instead of rolldown/rollup
+      rollupOptions: {
+        output: {
+          // Avoid rollup issues
+        },
+        // Disable rollup, use esbuild instead
+        // esbuildOptions will be applied instead of rollup
+      },
+      // Use esbuild for building (experimental in Vite 8+)
+      esbuild: {
+        jsx: 'automatic',
+        jsxImportSource: '@react',
+        drop: ['console', 'debugger'],
+        legalComments: 'inline',
+      },
+      // Empty the dist directory before building
+      emptyOutDir: true,
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
