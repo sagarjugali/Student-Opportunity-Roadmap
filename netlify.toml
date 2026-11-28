@@ -1,0 +1,5 @@
+[build]
+  # Install from the lockfile before building so `vite` is always available,
+  # even when the build runs without a separate dependency install step.
+  command = "npm ci --no-audit --no-fund && npm run build"
+  publish = "dist"
